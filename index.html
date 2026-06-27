@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iOS Unit Test Scaffold Generator — XCTestCase Boilerplate for Swift</title>
+<meta name="description" content="Generate XCTestCase boilerplate for iOS Swift unit tests. Configure your type name, methods (sync/async/throws), and options (mock dependencies, setUp/tearDown, performance tests). Download ready-to-use .swift test files. Free, browser-only." />
+<link rel="canonical" href="https://ios-unit-test-generator.vercel.app/" />
+<meta property="og:title" content="iOS Unit Test Scaffold Generator" />
+<meta property="og:description" content="Generate XCTestCase Swift boilerplate for iOS unit tests. Async, throws, mocks, setUp/tearDown. Download test and mock files. Free." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="iOS Unit Test Scaffold Generator" />
+<meta name="twitter:description" content="Generate XCTestCase boilerplate for Swift unit tests. Async/throws support, mock dependencies, setUp/tearDown. Free." />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"iOS Unit Test Scaffold Generator","url":"https://ios-unit-test-generator.vercel.app/","description":"Generate XCTestCase Swift boilerplate for iOS unit tests. Supports async/await, throws, mock dependencies, setUp/tearDown, and performance tests.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+  :root{
+    --bg:#0b0c10;--panel:#15171f;--panel2:#1c1f2a;--ink:#eef1f7;--muted:#9aa3b5;
+    --line:#262a36;--accent:#5b8cff;--ok:#34d399;--warn:#fbbf24;--err:#f87171;
+    --radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:radial-gradient(1100px 600px at 80% -10%,#0b1a20 0,transparent 55%),var(--bg)}
+  header{padding:42px 22px 10px;max-width:1120px;margin:0 auto}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+    border:1px solid var(--line);padding:5px 11px;border-radius:999px;background:var(--panel)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:30px;margin:16px 0 6px;letter-spacing:-.4px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);max-width:680px}
+  main{max-width:1120px;margin:18px auto 60px;padding:0 22px;display:grid;grid-template-columns:1fr 440px;gap:22px;align-items:start}
+  @media(max-width:940px){main{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+  .card-title{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+  .form-row{margin-bottom:12px}
+  .form-row:last-child{margin-bottom:0}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:500}
+  input[type=text],select{background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;outline:none;width:100%}
+  input[type=text]:focus,select:focus{border-color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+  /* Options checkboxes */
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .opt-chk{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  .opt-chk:hover{border-color:var(--accent)}
+  .opt-chk input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer;flex:none}
+  .opt-chk.on{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.06)}
+
+  /* Methods */
+  .method-row{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+  .method-name{flex:1;min-width:90px}
+  .method-desc{flex:2;min-width:120px}
+  .method-row select{flex:0 0 80px}
+  .throws-chk{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);
+    white-space:nowrap;cursor:pointer;flex:none}
+  .throws-chk input{accent-color:var(--accent);width:13px;height:13px;cursor:pointer}
+  .rm-btn{background:none;border:1px solid var(--line);color:var(--err);border-radius:6px;
+    padding:3px 8px;cursor:pointer;font-size:12px;flex:none}
+  .rm-btn:hover{background:rgba(248,113,113,.1)}
+  .add-method-btn{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:8px;
+    padding:6px 14px;cursor:pointer;font-size:13px;width:100%;margin-top:4px}
+  .add-method-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  .output-sticky{position:sticky;top:16px}
+  .output-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .output-header{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);gap:6px;flex-wrap:wrap}
+  .output-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;flex:1}
+  .otab-bar{display:flex;gap:4px;padding:9px 14px;border-bottom:1px solid var(--line)}
+  .otab{padding:4px 11px;border-radius:6px;border:1px solid var(--line);background:none;
+    color:var(--muted);font:12px/1 inherit;font-weight:600;cursor:pointer}
+  .otab:hover{border-color:var(--accent);color:var(--accent)}
+  .otab.active{background:rgba(91,140,255,.15);border-color:var(--accent);color:var(--accent)}
+  .action-btn{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:5px 12px;
+    font:12px/1 inherit;font-weight:600;background:none;color:var(--muted);flex:none}
+  .action-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .action-btn.primary{background:linear-gradient(180deg,#6b97ff,#4a78ff);border:0;color:#fff}
+  .action-btn.primary:hover{opacity:.9}
+  pre{margin:0;padding:14px;font-size:11.5px;font-family:var(--mono);white-space:pre;
+    color:var(--ink);max-height:620px;overflow:auto;line-height:1.6}
+
+  .tip-box{background:linear-gradient(135deg,#1a2035 0%,#141825 100%);border:1px solid #2a304a;
+    border-radius:14px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:12px}
+  footer{max-width:1120px;margin:0 auto;padding:0 22px 50px;color:#6b7385;font-size:12.5px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge"><span class="dot"></span>XCTestCase · async/await · throws · mocks · setUp/tearDown · browser-only</span>
+  <h1>iOS <span>Unit Test Generator</span></h1>
+  <p class="sub">Configure your Swift type and the methods you want to test. Get complete <code>XCTestCase</code> boilerplate — happy path, failure path, async helpers, mock dependencies, and optional performance tests.</p>
+</header>
+<main>
+
+<!-- Left: config -->
+<div>
+  <!-- Target -->
+  <div class="card">
+    <div class="card-title">Target Type</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="inp_target">Type Name</label>
+        <input type="text" id="inp_target" value="UserService" oninput="generate()" placeholder="UserService" />
+        <div class="hint">E.g. UserService, CartViewModel, NetworkClient</div>
+      </div>
+      <div class="form-row">
+        <label for="inp_module">Module Name</label>
+        <input type="text" id="inp_module" value="MyApp" oninput="generate()" placeholder="MyApp" />
+        <div class="hint">Used in <code>@testable import</code>.</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="inp_style">Test Class Style</label>
+      <select id="inp_style" onchange="generate()">
+        <option value="class">final class (recommended)</option>
+        <option value="struct">struct (no @MainActor)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Options -->
+  <div class="card">
+    <div class="card-title">Options</div>
+    <div class="options-grid">
+      <label class="opt-chk on"><input type="checkbox" id="chk_setup" checked onchange="generate()" />setUp / tearDown</label>
+      <label class="opt-chk on"><input type="checkbox" id="chk_mocks" checked onchange="generate()" />Mock dependency</label>
+      <label class="opt-chk on"><input type="checkbox" id="chk_async" checked onchange="generate()" />Async test helper</label>
+      <label class="opt-chk on"><input type="checkbox" id="chk_throws" checked onchange="generate()" />Throws test cases</label>
+      <label class="opt-chk"><input type="checkbox" id="chk_perf" onchange="generate()" />Performance test</label>
+      <label class="opt-chk"><input type="checkbox" id="chk_mainactor" onchange="generate()" />@MainActor isolation</label>
+    </div>
+  </div>
+
+  <!-- Methods to test -->
+  <div class="card">
+    <div class="card-title">Methods to Test</div>
+    <div id="methodsList"></div>
+    <button class="add-method-btn" onclick="addMethod()">+ Add Method</button>
+  </div>
+</div>
+
+<!-- Right: output -->
+<div class="output-sticky">
+  <div class="output-card">
+    <div class="output-header">
+      <span class="output-title">Swift Output</span>
+      <button class="action-btn" id="copyBtn" onclick="copyOutput()">Copy</button>
+      <button class="action-btn primary" onclick="downloadOutput()">↓ Download</button>
+    </div>
+    <div class="otab-bar">
+      <button class="otab active" id="otab_tests" onclick="switchOutputTab('tests')">Tests</button>
+      <button class="otab"        id="otab_mocks" onclick="switchOutputTab('mocks')">Mock</button>
+    </div>
+    <pre id="output"></pre>
+  </div>
+
+  <div class="tip-box">
+    <div>
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px">✦ Support this project</div>
+      <div style="color:#9aa3b5;font-size:13px">Free tool by Orb Intelligence.</div>
+    </div>
+    <a href="https://buy.stripe.com/4gM28t2xG3SngLvbiY6wE01" target="_blank" rel="noopener"
+      style="display:inline-block;background:linear-gradient(180deg,#6b97ff,#4a78ff);color:#fff;font-weight:650;font-size:14px;padding:10px 20px;border-radius:10px;text-decoration:none;white-space:nowrap">
+      Support · $9.90
+    </a>
+  </div>
+</div>
+
+<footer>
+  Built by <b>Orb Intelligence</b>. Generated code follows the Arrange-Act-Assert pattern and uses XCTest. All generation is done locally in your browser.
+  <br><br>
+  More free tools:
+  <a href="https://appstore-metadata-auditor.vercel.app/" rel="noopener">Metadata Auditor</a> ·
+  <a href="https://ios-privacy-policy-generator.vercel.app/" rel="noopener">Privacy Policy Generator</a> ·
+  <a href="https://ios-app-review-generator.vercel.app/" rel="noopener">Review Responder</a> ·
+  <a href="https://appstore-screenshot-generator-theta.vercel.app/" rel="noopener">Screenshot Generator</a> ·
+  <a href="https://appstore-keyword-optimizer.vercel.app/" rel="noopener">Keyword Optimizer</a> ·
+  <a href="https://appstore-release-notes-generator.vercel.app/" rel="noopener">Release Notes Generator</a> ·
+  <a href="https://ios-app-icon-resizer.vercel.app/" rel="noopener">Icon Resizer</a> ·
+  <a href="https://appstore-submission-checklist.vercel.app/" rel="noopener">Submission Checklist</a> ·
+  <a href="https://ios-privacy-manifest-generator.vercel.app/" rel="noopener">Privacy Manifest Generator</a> ·
+  <a href="https://ios-entitlements-generator.vercel.app/" rel="noopener">Entitlements Generator</a> ·
+  <a href="https://testflight-feedback-organizer.vercel.app/" rel="noopener">Beta Feedback Organizer</a> ·
+  <a href="https://appstore-localization-helper.vercel.app/" rel="noopener">Localization Helper</a> ·
+  <a href="https://appstore-age-rating-calculator.vercel.app/" rel="noopener">Age Rating Calculator</a> ·
+  <a href="https://ios-iap-configurator.vercel.app/" rel="noopener">IAP Configurator</a> ·
+  <a href="https://ios-push-payload-builder.vercel.app/" rel="noopener">Push Payload Builder</a> ·
+  <a href="https://xcode-build-phase-generator.vercel.app/" rel="noopener">Build Phase Generator</a> ·
+  <a href="https://ios-url-scheme-tester.vercel.app/" rel="noopener">URL Scheme Tester</a> ·
+  <a href="https://swift-package-manifest-builder.vercel.app/" rel="noopener">SPM Manifest Builder</a> ·
+  <a href="https://ios-info-plist-generator.vercel.app/" rel="noopener">Info.plist Generator</a> ·
+  <a href="https://xcode-xcconfig-generator.vercel.app/" rel="noopener">xcconfig Generator</a> ·
+  <a href="https://fastlane-config-generator.vercel.app/" rel="noopener">Fastlane Config Generator</a> ·
+  <a href="https://xcode-snippet-generator.vercel.app/" rel="noopener">Snippet Generator</a> ·
+  <a href="https://ios-color-set-generator.vercel.app/" rel="noopener">Color Set Generator</a> ·
+  <a href="https://ios-haptic-pattern-generator.vercel.app/" rel="noopener">Haptic Pattern Generator</a> ·
+  <a href="https://ios-widget-generator.vercel.app/" rel="noopener">WidgetKit Generator</a> ·
+  <a href="https://ios-unit-test-generator.vercel.app/" rel="noopener">Unit Test Generator</a>
+</footer>
+
+</main>
+<script src="tests.js"></script>
+</body>
+</html>
